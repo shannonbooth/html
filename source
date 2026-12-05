@@ -103070,8 +103070,9 @@ const p2 = navigation.navigate(url2).finished;</code></pre>
    <span>"<code>AbortError</code>"</span> <code>DOMException</code> created in
    <var>navigation</var>'s <span data-x="concept-relevant-realm">relevant realm</span>.</p></li>
 
-   <li><p>If <var>event</var>'s <span>dispatch flag</span> is set, then set <var>event</var>'s
-   <span>canceled flag</span> to true.</p></li>
+   <li><p>If <var>event</var>'s <span>dispatch flag</span> is set and <var>event</var>'s <code
+   data-x="dom-Event-cancelable">cancelable</code> attribute value is true, then set
+   <var>event</var>'s <span>canceled flag</span> to true.</p></li>
 
    <li><p><span data-x="abort a NavigateEvent">Abort</span> <var>event</var> given
    <var>error</var>.</p></li>
