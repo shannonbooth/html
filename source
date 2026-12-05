@@ -115714,6 +115714,9 @@ new PaymentRequest(&hellip;); // Allowed to use
     <p>If <var>document</var>'s <span>unload counter</span> is 0:</p>
 
     <ol>
+     <li><p><span>Inform the navigation API about aborting navigation</span> in
+     <var>navigable</var>.</p></li>
+
      <li>
       <p>If <var>navigable</var>'s <span>ongoing navigation</span> is a <span>navigation ID</span>,
       then <span>set the ongoing navigation</span> for <var>navigable</var> to null.</p>
@@ -115722,9 +115725,6 @@ new PaymentRequest(&hellip;); // Allowed to use
       <var>navigable</var>, since at certain points during navigation, changes to the <span>ongoing
       navigation</span> will cause further work to be abandoned.</p>
      </li>
-
-     <li><p>Otherwise, <span>inform the navigation API about aborting navigation</span> in
-     <var>navigable</var>.</p></li>
     </ol>
    </li>
 
@@ -126633,11 +126633,11 @@ document.body.appendChild(frame)</code></pre>
     <p>If <var>navigable</var> is non-null:</p>
 
     <ol>
+     <li><p><span>Inform the navigation API about aborting navigation</span> in
+     <var>navigable</var>.</p></li>
+
      <li><p>If <var>navigable</var>'s <span>ongoing navigation</span> is a <span>navigation
      ID</span>, then <span data-x="nav-stop">stop loading</span> <var>navigable</var>.</p></li>
-
-     <li><p>Otherwise, <span>inform the navigation API about aborting navigation</span> in
-     <var>navigable</var>.</p></li>
     </ol>
    </li>
 
