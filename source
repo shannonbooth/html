@@ -115723,8 +115723,12 @@ new PaymentRequest(&hellip;); // Allowed to use
       navigation</span> will cause further work to be abandoned.</p>
      </li>
 
-     <li><p>Otherwise, <span>inform the navigation API about aborting navigation</span> in
-     <var>navigable</var>.</p></li>
+     <li><p>Otherwise, if <var>navigable</var>'s <span data-x="nav-window">active window</span>'s
+     <span data-x="window-navigation-api">navigation API</span>'s <span>ongoing <code
+     data-x="event-navigate">navigate</code> event</span> is null or its <code
+     data-x="dom-NavigateEvent-navigationType">navigationType</code> is not "<code
+     data-x="dom-NavigationType-traverse">traverse</code>", then <span>inform the navigation API
+     about aborting navigation</span> in <var>navigable</var>.</p></li>
     </ol>
    </li>
 
@@ -126636,8 +126640,12 @@ document.body.appendChild(frame)</code></pre>
      <li><p>If <var>navigable</var>'s <span>ongoing navigation</span> is a <span>navigation
      ID</span>, then <span data-x="nav-stop">stop loading</span> <var>navigable</var>.</p></li>
 
-     <li><p>Otherwise, <span>inform the navigation API about aborting navigation</span> in
-     <var>navigable</var>.</p></li>
+     <li><p>Otherwise, if <var>navigable</var>'s <span data-x="nav-window">active window</span>'s
+     <span data-x="window-navigation-api">navigation API</span>'s <span>ongoing <code
+     data-x="event-navigate">navigate</code> event</span> is null or its <code
+     data-x="dom-NavigateEvent-navigationType">navigationType</code> is not "<code
+     data-x="dom-NavigationType-traverse">traverse</code>", then <span>inform the navigation API
+     about aborting navigation</span> in <var>navigable</var>.</p></li>
     </ol>
    </li>
 
