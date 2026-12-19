@@ -4718,6 +4718,7 @@ a.setAttribute('href', 'https://example.com/'); // change the content attribute 
     <ref>SECURE-CONTEXTS</ref></p>
 
     <ul class="brief">
+     <li><dfn data-x-href="https://w3c.github.io/webappsec-secure-contexts/#potentially-trustworthy-origin">Is origin potentially trustworthy?</dfn></li>
      <li><dfn data-x-href="https://w3c.github.io/webappsec-secure-contexts/#potentially-trustworthy-url">Is url potentially trustworthy?</dfn></li>
     </ul>
    </dd>
@@ -12014,6 +12015,15 @@ partial interface <dfn id="document" data-lt="">Document</dfn> {
 
   <p class="note">This is only populated for "<code data-x="">about:</code>"-schemed
   <code>Document</code>s.</p>
+
+  <p>Each <code>Document</code> has a <dfn data-x="concept-document-precursor" export
+  for="Document">precursor</dfn>, which is a <span data-x="concept-origin-tuple">tuple origin</span>
+  or null, initially null.</p>
+
+  <p class="note">This is the <span>origin</span> that the content of the <code>Document</code> came
+  from, which the <code>Document</code>'s own <span data-x="concept-document-origin">origin</span>
+  does not say when it is an <span data-x="concept-origin-opaque">opaque origin</span>. It has no
+  effect on whether two <code>Document</code>s are <span>same origin</span>.</p>
 
   <div algorithm>
   <p>The <span data-x="concept-node-clone-ext">cloning steps</span> for <code>Document</code> nodes
@@ -99771,8 +99781,9 @@ interface <dfn interface>BarProp</dfn> {
   <p>To <dfn>set up a window environment settings object</dfn>, given <var>creationURL</var> (a
   <span>URL</span>), <var>execution context</var> (a <span>JavaScript execution context</span>),
   <var>reservedEnvironment</var> (null or an <span>environment</span>),
-  <var>topLevelCreationURL</var> (a <span>URL</span>), and <var>topLevelOrigin</var> (an
-  <span>origin</span>):</p>
+  <var>topLevelCreationURL</var> (a <span>URL</span>), <var>topLevelOrigin</var> (an
+  <span>origin</span>), and <var>topLevelPrecursor</var> (a <span
+  data-x="concept-origin-tuple">tuple origin</span> or null):</p>
 
   <ol>
    <li><p>Let <var>realm</var> be the value of <var>execution context</var>'s Realm
@@ -99808,6 +99819,12 @@ interface <dfn interface>BarProp</dfn> {
      <dd>
       <p>Return the <span data-x="concept-document-origin">origin</span> of <var>window</var>'s
       <span data-x="concept-document-window">associated <code>Document</code></span>.</p>
+     </dd>
+
+     <dt>The <span data-x="concept-settings-object-precursor">precursor</span></dt>
+     <dd>
+      <p>Return <var>window</var>'s <span data-x="concept-document-window">associated
+      <code>Document</code></span>'s <span data-x="concept-document-precursor">precursor</span>.</p>
      </dd>
 
      <dt>The <span data-x="concept-settings-object-has-cross-site-ancestor">has cross-site
@@ -99904,8 +99921,9 @@ interface <dfn interface>BarProp</dfn> {
 
    <li><p>Set <var>settings object</var>'s <span data-x="concept-environment-creation-url">creation
    URL</span> to <var>creationURL</var>, <var>settings object</var>'s <span>top-level creation
-   URL</span> to <var>topLevelCreationURL</var>, and <var>settings object</var>'s <span>top-level
-   origin</span> to <var>topLevelOrigin</var>.</p></li>
+   URL</span> to <var>topLevelCreationURL</var>, <var>settings object</var>'s <span>top-level
+   origin</span> to <var>topLevelOrigin</var>, and <var>settings object</var>'s <span>top-level
+   precursor</span> to <var>topLevelPrecursor</var>.</p></li>
 
    <li><p>Set <var>realm</var>'s [[HostDefined]] field to <var>settings object</var>.</p></li>
   </ol>
@@ -106912,6 +106930,10 @@ interface <dfn interface>NotRestoredReasons</dfn> {
      <dd>null if <var>opener</var> is null; otherwise, <var>document</var>'s <span
      data-x="concept-document-origin">origin</span></dd>
 
+     <dt><span data-x="document-state-initiator-precursor">initiator precursor</span></dt>
+     <dd>null if <var>opener</var> is null; otherwise, <var>document</var>'s <span
+     data-x="concept-document-precursor">precursor</span></dd>
+
      <dt><span data-x="document-state-origin">origin</span></dt>
      <dd><var>document</var>'s <span data-x="concept-document-origin">origin</span></dd>
 
@@ -107101,6 +107123,9 @@ interface <dfn interface>NotRestoredReasons</dfn> {
 
      <dt><span data-x="document-state-initiator-origin">initiator origin</span></dt>
      <dd><var>document</var>'s <span data-x="concept-document-origin">origin</span></dd>
+
+     <dt><span data-x="document-state-initiator-precursor">initiator precursor</span></dt>
+     <dd><var>document</var>'s <span data-x="concept-document-precursor">precursor</span></dd>
 
      <dt><span data-x="document-state-origin">origin</span></dt>
      <dd><var>document</var>'s <span data-x="concept-document-origin">origin</span></dd>
@@ -108007,6 +108032,8 @@ interface <dfn interface>NotRestoredReasons</dfn> {
 
    <li><p>Let <var>creatorOrigin</var> be null.</p>
 
+   <li><p>Let <var>creatorPrecursor</var> be null.</p></li>
+
    <li><p>Let <var>creatorBaseURL</var> be null.</p></li>
 
    <li id="creator-browsing-context">
@@ -108015,6 +108042,9 @@ interface <dfn interface>NotRestoredReasons</dfn> {
     <ol>
      <li><p>Set <var>creatorOrigin</var> to <var>creator</var>'s <span
      data-x="concept-document-origin">origin</span>.</p></li>
+
+     <li><p>Set <var>creatorPrecursor</var> to <var>creator</var>'s <span
+     data-x="concept-document-precursor">precursor</span>.</p></li>
 
      <li><p>Set <var>creatorBaseURL</var> to <var>creator</var>'s <span>document base
      URL</span>.</p></li>
@@ -108055,27 +108085,21 @@ interface <dfn interface>NotRestoredReasons</dfn> {
     </ul>
    </li>
 
-   <li>
-    <p>Let <var>topLevelCreationURL</var> be the return value of running these steps:</p>
-
-    <ol>
-     <li><p>If <var>embedder</var> is non-null, then return <var>embedder</var>'s <span>relevant
-     settings object</span>'s <span>top-level creation URL</span>.</p></li>
-
-     <li><p>If <var>creator</var> is non-null, then return <var>creator</var>'s <span>relevant
-     settings object</span>'s <span>top-level creation URL</span>.</p></li>
-
-     <li><p>Return <code>about:blank</code>.</p></li>
-    </ol>
-   </li>
+   <li><p>Let <var>topLevelCreationURL</var> be <code>about:blank</code> if <var>embedder</var> is
+   null; otherwise <var>embedder</var>'s <span>relevant settings object</span>'s <span>top-level
+   creation URL</span>.</p></li>
 
    <li><p>Let <var>topLevelOrigin</var> be <var>origin</var> if <var>embedder</var> is null;
    otherwise <var>embedder</var>'s <span>relevant settings object</span>'s <span>top-level
    origin</span>.</p></li>
 
+   <li><p>Let <var>topLevelPrecursor</var> be <var>creatorPrecursor</var> if <var>embedder</var> is
+   null; otherwise <var>embedder</var>'s <span>relevant settings object</span>'s <span>top-level
+   precursor</span>.</p></li>
+
    <li><p><span>Set up a window environment settings object</span> with <code>about:blank</code>,
-   <var>realm execution context</var>, null, <var>topLevelCreationURL</var>, and
-   <var>topLevelOrigin</var>.</p></li>
+   <var>realm execution context</var>, null, <var>topLevelCreationURL</var>,
+   <var>topLevelOrigin</var>, and <var>topLevelPrecursor</var>.</p></li>
 
    <li><p>Let <var>loadTimingInfo</var> be a new <span>document load timing info</span>.</p></li>
 
@@ -108094,6 +108118,9 @@ interface <dfn interface>NotRestoredReasons</dfn> {
 
      <dt><span data-x="concept-document-origin">origin</span></dt>
      <dd><var>origin</var></dd>
+
+     <dt><span data-x="concept-document-precursor">precursor</span></dt>
+     <dd><var>creatorPrecursor</var></dd>
 
      <dt><span data-x="concept-document-bc">browsing context</span></dt>
      <dd><var>browsingContext</var>
@@ -108273,6 +108300,38 @@ interface <dfn interface>NotRestoredReasons</dfn> {
   <code>Document</code>s that end up with the same underlying <span
   data-x="concept-document-origin">origin</span>, meaning that <code
   data-x="dom-document-domain">document.domain</code> affects both.</p>
+  </div>
+
+  <div algorithm>
+  <p>To <dfn data-x="determining the precursor">determine the precursor</dfn>, given <var>url</var>
+  (a <span>URL</span> or null) and <var>sourcePrecursor</var> (a <span
+  data-x="concept-origin-tuple">tuple origin</span> or null):</p>
+
+  <ol>
+   <li><p>If <var>url</var> is null, then return null.</p></li>
+
+   <li><p>If <var>url</var> <span>matches <code>about:blank</code></span>, <var>url</var> is
+   <code>about:srcdoc</code>, or <var>url</var>'s <span data-x="concept-url-scheme">scheme</span> is
+   "<code data-x="">data</code>", then return <var>sourcePrecursor</var>.</p></li>
+
+   <li><p>If <var>url</var>'s <span data-x="concept-url-blob-entry">blob URL entry</span> is
+   non-null, then return its <span data-x="blob-url-entry-environment">environment</span>'s <span
+   data-x="concept-settings-object-precursor">precursor</span>.</p></li>
+
+   <li><p>If <var>url</var>'s <span data-x="concept-url-origin">origin</span> is a <span
+   data-x="concept-origin-tuple">tuple origin</span>, then return it.</p></li>
+
+   <li><p>Return null.</p></li>
+  </ol>
+
+  <p class="example">If a page on <code data-x="">https://example.com/</code> contains a sandboxed
+  <code>iframe</code> for <code data-x="">https://embed.example/</code>, then the resulting
+  <code>Document</code>'s <span data-x="concept-document-origin">origin</span> is an <span
+  data-x="concept-origin-opaque">opaque origin</span>, and its <span
+  data-x="concept-document-precursor">precursor</span> is (<code data-x="">https</code>, <code
+  data-x="">embed.example</code>, null, null). If that <code>Document</code> navigates itself to a
+  <code data-x="data protocol">data:</code> URL, then the new <code>Document</code> has the same
+  <span data-x="concept-document-precursor">precursor</span>.</p>
   </div>
 
 
@@ -108837,6 +108896,17 @@ interface <dfn interface>NotRestoredReasons</dfn> {
    <li>
     <p>An <dfn data-x="document-state-initiator-origin" for="document state">initiator origin</dfn>,
     which is an <span>origin</span> or null, initially null.</p>
+   </li>
+
+   <li>
+    <p>An <dfn data-x="document-state-initiator-precursor" for="document state">initiator
+    precursor</dfn>, which is a <span data-x="concept-origin-tuple">tuple origin</span> or null,
+    initially null.</p>
+
+    <p class="note">This is a snapshot of the initiator <code>Document</code>'s <span
+    data-x="concept-document-precursor">precursor</span>. We store it here because the initiator
+    <code>Document</code> can be gone by the time the <span>session history entry</span> is <span
+    data-x="attempt to populate the history entry's document">repopulated</span>.</p>
    </li>
 
    <li>
@@ -109649,6 +109719,10 @@ location.href = '#foo';</code></pre>
    <dt><dfn data-x="navigation-params-origin" for="navigation params">origin</dfn></dt>
    <dd>an <span>origin</span> to use for the new <code>Document</code></dd>
 
+   <dt><dfn data-x="navigation-params-precursor" for="navigation params">precursor</dfn></dt>
+   <dd>a <span data-x="concept-origin-tuple">tuple origin</span> or null used to populate the new
+   <code>Document</code>'s <span data-x="concept-document-precursor">precursor</span></dd>
+
    <dt><dfn data-x="navigation-params-policy-container" for="navigation params">policy
    container</dfn></dt>
    <dd>a <span>policy container</span> to use for the new <code>Document</code></dd>
@@ -109828,6 +109902,8 @@ location.href = '#foo';</code></pre>
    <li><p>Let <var>initiatorOriginSnapshot</var> be a new <span
    data-x="concept-origin-opaque">opaque origin</span>.</p></li>
 
+   <li><p>Let <var>initiatorPrecursorSnapshot</var> be null.</p></li>
+
    <li><p>Let <var>initiatorBaseURLSnapshot</var> be <code>about:blank</code>.</p></li>
 
    <li>
@@ -109865,6 +109941,9 @@ location.href = '#foo';</code></pre>
 
      <li><p>Set <var>initiatorOriginSnapshot</var> to <var>sourceDocument</var>'s <span
      data-x="concept-document-origin">origin</span>.</p></li>
+
+     <li><p>Set <var>initiatorPrecursorSnapshot</var> to <var>sourceDocument</var>'s <span
+     data-x="concept-document-precursor">precursor</span>.</p></li>
 
      <li><p>Set <var>initiatorBaseURLSnapshot</var> to <var>sourceDocument</var>'s <span>document
      base URL</span>.</p></li>
@@ -110165,6 +110244,9 @@ location.href = '#foo';</code></pre>
        <dt><span data-x="document-state-initiator-origin">initiator origin</span></dt>
        <dd><var>initiatorOriginSnapshot</var></dd>
 
+       <dt><span data-x="document-state-initiator-precursor">initiator precursor</span></dt>
+       <dd><var>initiatorPrecursorSnapshot</var></dd>
+
        <dt><span data-x="document-state-resource">resource</span></dt>
        <dd><var>documentResource</var></dd>
 
@@ -110229,6 +110311,11 @@ location.href = '#foo';</code></pre>
        <var>finalSandboxFlags</var>, and <var>documentState</var>'s <span
        data-x="document-state-initiator-origin">initiator origin</span>.</p></li>
 
+       <li><p>Let <var>responsePrecursor</var> be the result of <span>determining the
+       precursor</span> given <var>response</var>'s <span data-x="concept-response-url">URL</span>
+       and <var>documentState</var>'s <span data-x="document-state-initiator-precursor">initiator
+       precursor</span>.</p></li>
+
        <li><p>Let <var>coop</var> be a new <span>opener policy</span>.</p></li>
 
        <li>
@@ -110278,6 +110365,9 @@ location.href = '#foo';</code></pre>
 
          <dt><span data-x="navigation-params-origin">origin</span></dt>
          <dd><var>responseOrigin</var></dd>
+
+         <dt><span data-x="navigation-params-precursor">precursor</span></dt>
+         <dd><var>responsePrecursor</var></dd>
 
          <dt><span data-x="navigation-params-policy-container">policy container</span></dt>
          <dd><var>policyContainer</var></dd>
@@ -110549,6 +110639,9 @@ location.href = '#foo';</code></pre>
      <dt><span data-x="document-state-initiator-origin">initiator origin</span></dt>
      <dd><var>initiatorOrigin</var></dd>
 
+     <dt><span data-x="document-state-initiator-precursor">initiator precursor</span></dt>
+     <dd><var>newDocument</var>'s <span data-x="concept-document-precursor">precursor</span></dd>
+
      <dt><span data-x="document-state-origin">origin</span></dt>
      <dd><var>initiatorOrigin</var></dd>
 
@@ -110714,6 +110807,10 @@ location.href = '#foo';</code></pre>
 
      <dt><span data-x="navigation-params-origin">origin</span></dt>
      <dd><var>newDocumentOrigin</var></dd>
+
+     <dt><span data-x="navigation-params-precursor">precursor</span></dt>
+     <dd><var>targetNavigable</var>'s <span data-x="nav-document">active document</span>'s <span
+     data-x="concept-document-precursor">precursor</span></dd>
 
      <dt><span data-x="navigation-params-policy-container">policy container</span></dt>
      <dd><var>policyContainer</var></dd>
@@ -112089,6 +112186,11 @@ location.href = '#foo';</code></pre>
    flags</span>, and <var>entry</var>'s <span data-x="she-document-state">document state</span>'s
    <span data-x="document-state-origin">origin</span>.</p></li>
 
+   <li><p>Let <var>responsePrecursor</var> be the result of <span>determining the precursor</span>
+   given <var>response</var>'s <span data-x="concept-response-url">URL</span> and <var>entry</var>'s
+   <span data-x="she-document-state">document state</span>'s <span
+   data-x="document-state-initiator-precursor">initiator precursor</span>.</p></li>
+
    <li><p>Let <var>coop</var> be a new <span>opener policy</span>.</p></li>
 
    <li>
@@ -112145,6 +112247,9 @@ location.href = '#foo';</code></pre>
 
      <dt><span data-x="navigation-params-origin">origin</span></dt>
      <dd><var>responseOrigin</var></dd>
+
+     <dt><span data-x="navigation-params-precursor">precursor</span></dt>
+     <dd><var>responsePrecursor</var></dd>
 
      <dt><span data-x="navigation-params-policy-container">policy container</span></dt>
      <dd><var>policyContainer</var></dd>
@@ -112408,6 +112513,8 @@ location.href = '#foo';</code></pre>
 
        <li><p>Let <var>topLevelOrigin</var> be null.</p></li>
 
+       <li><p>Let <var>topLevelPrecursor</var> be null.</p></li>
+
        <li>
         <p>If <var>navigable</var> is not a <span>top-level traversable</span>:</p>
 
@@ -112421,6 +112528,9 @@ location.href = '#foo';</code></pre>
 
          <li><p>Set <var>topLevelOrigin</var> to <var>parentEnvironment</var>'s <span>top-level
          origin</span>.</p></li>
+
+         <li><p>Set <var>topLevelPrecursor</var> to <var>parentEnvironment</var>'s <span>top-level
+         precursor</span>.</p></li>
         </ol>
        </li>
 
@@ -112431,8 +112541,9 @@ location.href = '#foo';</code></pre>
         data-x="concept-environment-target-browsing-context">target browsing context</span> is
         <var>navigable</var>'s <span data-x="nav-bc">active browsing context</span>, <span
         data-x="concept-environment-creation-url">creation URL</span> is <var>currentURL</var>,
-        <span>top-level creation URL</span> is <var>topLevelCreationURL</var>, and <span>top-level
-        origin</span> is <var>topLevelOrigin</var>.</p>
+        <span>top-level creation URL</span> is <var>topLevelCreationURL</var>, <span>top-level
+        origin</span> is <var>topLevelOrigin</var>, and <span>top-level precursor</span> is
+        <var>topLevelPrecursor</var>.</p>
 
         <p class="note">The created environment's <span
         data-x="concept-environment-active-service-worker">active service worker</span> is set in
@@ -112625,6 +112736,10 @@ location.href = '#foo';</code></pre>
        <dd><var>oldDocState</var>'s <span data-x="document-state-initiator-origin">initiator
        origin</span></dd>
 
+       <dt><span data-x="document-state-initiator-precursor">initiator precursor</span></dt>
+       <dd><var>oldDocState</var>'s <span data-x="document-state-initiator-precursor">initiator
+       precursor</span></dd>
+
        <dt><span data-x="document-state-origin">origin</span></dt>
        <dd><var>oldDocState</var>'s <span data-x="document-state-origin">origin</span></dd>
 
@@ -112799,6 +112914,11 @@ location.href = '#foo';</code></pre>
    <li><p><span>Assert</span>: <var>locationURL</var> is null and <var>response</var> is not a
    <span>network error</span>.</li>
 
+   <li><p>Let <var>responsePrecursor</var> be the result of <span>determining the precursor</span>
+   given <var>response</var>'s <span data-x="concept-response-url">URL</span> and <var>entry</var>'s
+   <span data-x="she-document-state">document state</span>'s <span
+   data-x="document-state-initiator-precursor">initiator precursor</span>.</p></li>
+
    <li><p>Let <var>resultPolicyContainer</var> be the result of <span>determining navigation params
    policy container</span> given <var>response</var>'s <span
    data-x="concept-response-url">URL</span>, <var>entry</var>'s <span
@@ -112849,6 +112969,9 @@ location.href = '#foo';</code></pre>
 
      <dt><span data-x="navigation-params-origin">origin</span></dt>
      <dd><var>responseOrigin</var></dd>
+
+     <dt><span data-x="navigation-params-precursor">precursor</span></dt>
+     <dd><var>responsePrecursor</var></dd>
 
      <dt><span data-x="navigation-params-policy-container">policy container</span></dt>
      <dd><var>resultPolicyContainer</var></dd>
@@ -115128,6 +115251,9 @@ location.href = '#foo';</code></pre>
      <li><p>Let <var>topLevelOrigin</var> be <var>navigationParams</var>'s <span
      data-x="navigation-params-origin">origin</span>.</p></li>
 
+     <li><p>Let <var>topLevelPrecursor</var> be <var>navigationParams</var>'s <span
+     data-x="navigation-params-precursor">precursor</span>.</p></li>
+
      <li>
       <p>If <var>navigable</var>'s <span data-x="nav-container">container</span> is not null:</p>
 
@@ -115140,13 +115266,17 @@ location.href = '#foo';</code></pre>
 
        <li><p>Set <var>topLevelOrigin</var> to <var>parentEnvironment</var>'s <span>top-level
        origin</span>.</p></li>
+
+       <li><p>Set <var>topLevelPrecursor</var> to <var>parentEnvironment</var>'s <span>top-level
+       precursor</span>.</p></li>
       </ol>
      </li>
 
      <li><p><span>Set up a window environment settings object</span> with <var>creationURL</var>,
      <var>realmExecutionContext</var>, <var>navigationParams</var>'s <span
      data-x="navigation-params-reserved-environment">reserved environment</span>,
-     <var>topLevelCreationURL</var>, and <var>topLevelOrigin</var>.</p></li>
+     <var>topLevelCreationURL</var>, <var>topLevelOrigin</var>, and
+     <var>topLevelPrecursor</var>.</p></li>
     </ol>
 
     <p class="note">This is the usual case, where the new <code>Document</code> we're about to
@@ -115167,6 +115297,10 @@ location.href = '#foo';</code></pre>
 
      <dt><span data-x="concept-document-origin">origin</span></dt>
      <dd><var>navigationParams</var>'s <span data-x="navigation-params-origin">origin</span></dd>
+
+     <dt><span data-x="concept-document-precursor">precursor</span></dt>
+     <dd><var>navigationParams</var>'s <span
+     data-x="navigation-params-precursor">precursor</span></dd>
 
      <dt><span data-x="concept-document-bc">browsing context</span></dt>
      <dd><var>browsingContext</var>
@@ -115789,6 +115923,9 @@ new PaymentRequest(&hellip;); // Allowed to use
 
      <dt><span data-x="navigation-params-origin">origin</span></dt>
      <dd><var>origin</var></dd>
+
+     <dt><span data-x="navigation-params-precursor">precursor</span></dt>
+     <dd>null</dd>
 
      <dt><span data-x="navigation-params-fetch-controller">fetch controller</span></dt>
      <dd>null</dd>
@@ -119154,6 +119291,12 @@ new PaymentRequest(&hellip;); // Allowed to use
     involved.</p>
    </dd>
 
+   <dt>A <dfn id="concept-environment-top-level-precursor" export for="environment">top-level
+   precursor</dfn></dt>
+   <dd><p>Null or a <span data-x="concept-origin-tuple">tuple origin</span> that represents the
+   <span data-x="concept-document-precursor">precursor</span> of the "top-level"
+   <span>environment</span>'s <code>Document</code>. Null unless stated otherwise.</p></dd>
+
    <dt>A <dfn data-x="concept-environment-target-browsing-context" export
    for="environment">target browsing context</dfn></dt>
    <dd><p>Null or a target <span>browsing context</span> for a <span
@@ -119216,6 +119359,12 @@ new PaymentRequest(&hellip;); // Allowed to use
    <dd>
     <p>An <span>origin</span> used in security checks.</p>
    </dd>
+
+   <dt>A <dfn data-x="concept-settings-object-precursor" export for="environment settings
+   object">precursor</dfn></dt>
+   <dd><p>Null or a <span data-x="concept-origin-tuple">tuple origin</span> that content created by
+   scripts that use this <span>environment settings object</span> came from. Null unless stated
+   otherwise.</p></dd>
 
    <dt>A <dfn data-x="concept-settings-object-has-cross-site-ancestor" export
    for="environment settings object">has cross-site ancestor</dfn></dt>
@@ -119999,6 +120148,28 @@ document.querySelector("button").addEventListener("click", bound);
    <li><p>If <var>environment</var>'s <span>top-level creation URL</span>'s <span
    data-x="concept-url-scheme">scheme</span> is "<code data-x="">data</code>", then return
    false.</p></li>
+
+   <li>
+    <p>If <var>environment</var>'s <span>top-level creation URL</span> <span>matches
+    <code>about:blank</code></span> and <var>environment</var>'s <span>top-level origin</span> is
+    non-null:</p>
+
+    <ol>
+     <li><p>If <var>environment</var>'s <span>top-level precursor</span> is null, then return
+     false.</p></li>
+
+     <li><p>Return true if the result of <span>Is origin potentially trustworthy?</span> given
+     <var>environment</var>'s <span>top-level precursor</span> is "<code data-x="">Potentially
+     Trustworthy</code>"; otherwise false.</p></li>
+    </ol>
+
+    <p class="note">A top-level <code>about:blank</code> <code>Document</code> can get its content
+    from another <code>Document</code>, so its <span>top-level creation URL</span> alone is not
+    enough to determine whether it is a <span>secure context</span>. For example, a popup that a
+    page on <code data-x="">http://example.com/</code> navigates to <code>about:blank</code> is not
+    a <span>secure context</span>, even though <code>about:blank</code> is a potentially trustworthy
+    URL.</p>
+   </li>
 
    <li><p>If the result of <span>Is url potentially trustworthy?</span> given
    <var>environment</var>'s <span>top-level creation URL</span> is "<code data-x="">Potentially
@@ -139685,6 +139856,13 @@ interface <dfn interface>SharedWorkerGlobalScope</dfn> : <span>WorkerGlobalScope
 
      <dt>The <span data-x="concept-settings-object-origin">origin</span></dt>
      <dd><p>Return <var>origin</var>.</p></dd>
+
+     <dt>The <span data-x="concept-settings-object-precursor">precursor</span></dt>
+     <dd><p>Return null if <var>worker global scope</var>'s <span
+     data-x="concept-WorkerGlobalScope-url">url</span>'s <span
+     data-x="concept-url-scheme">scheme</span> is "<code data-x="">data</code>"; otherwise
+     <var>outside settings</var>'s <span
+     data-x="concept-settings-object-precursor">precursor</span>.</p></dd>
 
      <dt>The <span data-x="concept-settings-object-has-cross-site-ancestor">has cross-site
      ancestor</span></dt>
